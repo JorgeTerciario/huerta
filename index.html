@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huertas en Escuelas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0fdf4;
+            color: #1f2937;
+        }
+
+        .header-bg {
+            background: linear-gradient(180deg, rgba(74, 222, 128, 0.233) 0%, rgba(59, 131, 246, 0.26) 100%), url('/img/fondo\ header.jpeg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .step-card {
+            background-color: white;
+            border: 2px solid #a7f3d0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+
+        .image-container img {
+            transition: transform 0.5s ease;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .step-card:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .scroll-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: #00ff0d;
+            color: white;
+            padding: 1rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 50;
+            cursor: pointer;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4ade80;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .carousel-btn {
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 9999px;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .carousel-btn:hover {
+            background-color: white;
+            transform: scale(1.1);
+        }
+
+        .testimonial-card {
+            display: none;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .testimonial-card.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .collapsible-header {
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .collapsible-header:hover {
+            background-color: #d1fae5;
+        }
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+            overflow-y: auto; /* Permite el desplazamiento vertical */
+        }
+        .collapsible-content.open {
+            max-height: 1000px; /* Suficientemente grande para el contenido */
+        }
+        .collapsible-header svg {
+            transition: transform 0.3s ease;
+        }
+        .collapsible-header.open svg {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Navegación -->
+    <nav class="sticky top-0 z-50 bg-white bg-opacity-90 backdrop-blur-md shadow-lg py-4">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="https://www.merlo.gob.ar/" class="flex items-center space-x-2">
+                <img 
+                style="width: 50px;" src="/img/logo.jpeg" alt="logo_merlo">
+                <span class="text-xl md:text-2xl font-bold text-green-600">Huertas Escolares</span>
+            </a>
+            <div class="space-x-4 flex items-center">
+                <a href="#pasos" class="text-gray-600 hover:text-green-500 transition duration-300 font-semibold">Pasos</a>
+                <a href="#recursos" class="text-gray-600 hover:text-green-500 transition duration-300 font-semibold">Recursos</a>
+                <a href="#galeria" class="text-gray-600 hover:text-green-500 transition duration-300 font-semibold">Galería</a>
+                
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sección de Héroe -->
+    <header class="header-bg py-24 md:py-32 flex items-center justify-center text-center text-white">
+        <div class="container mx-auto px-6">
+            <h1 style="-webkit-text-stroke-width: 1px;
+  -webkit-text-stroke-color: black;font-size: 100px;" class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
+                Cultiva tu Futuro
+            </h1>
+            <p style="font-size: 20px; color: black;" class="text-lg md:text-xl max-w-2xl mx-auto mb-8 font-light">
+                Aprende a crear una huerta en tu escuela y cultiva tus propias frutas y verduras frescas.
+            </p>
+            <a href="#pasos" class="inline-block bg-green-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-green-600 transition duration-300 transform hover:scale-105">
+                ¡Empezar Ahora!
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Sección de Pasos -->
+        <section id="pasos" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-center mb-12">
+                    Guía Paso a Paso para tu Huerta
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                    <!-- Paso 1: Elegir el lugar -->
+                    <div class="step-card p-6 rounded-lg shadow-lg text-center">
+                        <div class="image-container mb-4">
+                            <img src="https://www.cocopot.es/img/cms/Preparaci%C3%B3n%20tierra%20despu%C3%A9s%20de%20un%20cultivo/huerto-elevado-cocopot.jpg" alt="Elegir el lugar adecuado" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <h3 class="text-2xl font-bold text-green-700 mb-2">Paso 1: Elige el Lugar</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Busca un espacio soleado. La mayoría de las plantas necesitan al menos 6 horas de sol directo al día.
+                        </p>
+                    </div>
+
+                    <!-- Paso 2: Preparar el suelo -->
+                    <div class="step-card p-6 rounded-lg shadow-lg text-center">
+                        <div class="image-container mb-4">
+                            <img src="https://media.greenmatters.com/brand-img/blzL-TUAv/0x0/how-to-use-compost-as-fertilizer1-1604433851879.jpg" alt="Preparar el suelo" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <h3 class="text-2xl font-bold text-green-700 mb-2">Paso 2: Prepara el Suelo</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            El suelo debe ser rico y suelto. Mezcla tierra con abono orgánico para nutrir tus plantas.
+                        </p>
+                    </div>
+
+                    <!-- Paso 3: Sembrar -->
+                    <div class="step-card p-6 rounded-lg shadow-lg text-center">
+                        <div class="image-container mb-4">
+                            <img src="https://images.ctfassets.net/j4m9q0fykyy4/12gMiEGiLGYQVirSscoNB5/2f598e69d2bf75da54000b02d56b2e80/2021-05-siembra-directa.jpg" alt="Sembrar las semillas" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <h3 class="text-2xl font-bold text-green-700 mb-2">Paso 3: A sembrar</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Planta semillas o plantines a la profundidad correcta. Sigue las instrucciones del paquete.
+                        </p>
+                    </div>
+                    
+                    <!-- Paso 4: Cuidar y regar -->
+                    <div class="step-card p-6 rounded-lg shadow-lg text-center">
+                        <div class="image-container mb-4">
+                            <img src="https://www.llaberiagroup.com/wp-content/uploads/2020/08/2674632-1024x692.jpg" alt="Regar las plantas" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <h3 class="text-2xl font-bold text-green-700 mb-2">Paso 4: Cuida y Riega</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Riega tus plantas regularmente, especialmente en días calurosos. Asegúrate de no ahogarlas.
+                        </p>
+                    </div>
+
+                    <!-- Paso 5: Mantener la huerta -->
+                    <div class="step-card p-6 rounded-lg shadow-lg text-center">
+                        <div class="image-container mb-4">
+                            <img src="https://services.meteored.com/img/article/insecticidas-naturales-la-solucion-ecologica-para-tu-jardin-1726077829271_1280.jpeg" alt="Control de plagas y maleza" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <h3 class="text-2xl font-bold text-green-700 mb-2">Paso 5: Mantenimiento</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            Retira las malas hierbas y revisa las plantas para detectar plagas. ¡Usa métodos naturales!
+                        </p>
+                    </div>
+                    
+                    <!-- Paso 6: Cosechar -->
+                    <div class="step-card p-6 rounded-lg shadow-lg text-center">
+                        <div class="image-container mb-4">
+                            <img src="https://elrincon-verde.com/wp-content/uploads/2020/03/alimentos-organicos-ejemplos-1.jpg" alt="Cosechar verduras" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                        <h3 class="text-2xl font-bold text-green-700 mb-2">Paso 6: A Cosechar</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            ¡La mejor parte! Cosecha tus frutos cuando estén listos y disfruta de tu comida fresca.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Recursos - AHORA CON ACORDEÓN -->
+        <section id="recursos" class="bg-white py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-center mb-12">
+                    Recursos Adicionales
+                </h2>
+                <div class="max-w-3xl mx-auto space-y-4">
+                    <!-- Recurso 1: Cómo Hacer Compost -->
+                    <div class="border border-green-300 rounded-lg shadow-sm overflow-hidden">
+                        <div class="collapsible-header flex justify-between items-center p-6 bg-green-50 rounded-lg">
+                            <div>
+                                <h3 class="text-2xl font-bold text-green-800">1. Guía de Compostaje para Escuelas</h3>
+                                <p class="text-sm text-gray-500 mt-1">Aprende a crear abono natural con desechos orgánicos.</p>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                        <div class="collapsible-content p-6 text-gray-700 bg-white">
+                            <img src="https://primebiopol.com/wp-content/uploads/2021/11/Post-Destacada-22.png" alt="Proceso de compostaje" class="rounded-lg w-full object-cover shadow-md mb-6">
+                            <p class="mb-4">
+                                El **compost** es el abono más natural y nutritivo que puedes hacer. Es el "alimento" de la tierra y ayuda a tus plantas a crecer fuertes. Se crea a partir de los desechos orgánicos que generamos en la escuela.
+                            </p>
+                            <div class="flex flex-col md:flex-row items-start md:space-x-6">
+                                <div class="w-full md:w-1/2">
+                                    <h4 class="font-semibold text-lg mb-2 text-green-600">¿Qué podemos usar?</h4>
+                                    <ul class="list-disc list-inside space-y-2 mb-4">
+                                        <li>**Ingredientes verdes (ricos en nitrógeno):** Restos de frutas y verduras, restos de café o té, césped recién cortado.</li>
+                                        <li>**Ingredientes marrones (ricos en carbono):** Hojas secas, ramitas, aserrín, cartón (sin tinta).</li>
+                                    </ul>
+                                </div>
+                                <div class="w-full md:w-1/2 mt-4 md:mt-0">
+                                    <img src="https://fotos.perfil.com/2020/08/12/trim/1040/780/compost-1000770.jpg" alt="Materiales de compostaje" class="rounded-lg w-full object-cover shadow-md">
+                                </div>
+                            </div>
+                            <h4 class="font-semibold text-lg mt-4 mb-2 text-green-600">Pasos para hacer tu compostera:</h4>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li>Busquen un rincón con sombra. Puede ser un cajón de madera o un contenedor con agujeros para que respire.</li>
+                                <li>Añadan una capa de **ramas y hojas secas** en el fondo.</li>
+                                <li>Añadan una capa de ingredientes verdes (restos de comida).</li>
+                                <li>Cubran con otra capa de ingredientes marrones. Repitan las capas.</li>
+                                <li>Es muy importante que el compost esté siempre un poco húmedo, como si fuera una esponja exprimida.</li>
+                                <li>Por último, ¡a **revolver**! Una vez a la semana, denle una vuelta con una pala para que el aire circule y el proceso sea más rápido.</li>
+                            </ol>
+                            <img src="https://rafaelasustentable.com.ar/wp-content/uploads/2025/03/Imagen-compostaje.jpg" alt="Compost listo para usar" class="rounded-lg w-full object-cover shadow-md mt-6">
+                        </div>
+                    </div>
+
+                    <!-- Recurso 2: Control de Plagas Naturales -->
+                    <div class="border border-green-300 rounded-lg shadow-sm overflow-hidden">
+                        <div class="collapsible-header flex justify-between items-center p-6 bg-green-50 rounded-lg">
+                            <div>
+                                <h3 class="text-2xl font-bold text-green-800">2. Control de Plagas sin Químicos</h3>
+                                <p class="text-sm text-gray-500 mt-1">Descubre cómo proteger tus plantas de forma ecológica.</p>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                        <div class="collapsible-content p-6 text-gray-700 bg-white">
+                            <img src="https://proain.com/cdn/shop/articles/Plagas_agricolas.jpg?v=1603210021" alt="Plaga en una hoja de planta" class="rounded-lg w-full object-cover shadow-md mb-6">
+                            <p class="mb-4">
+                                Para proteger tus plantas de los "invitados no deseados" (como pulgones u hormigas) no necesitas productos químicos. ¡La naturaleza nos da todo lo que necesitamos!
+                            </p>
+                            <div class="flex flex-col md:flex-row items-start md:space-x-6">
+                                <div class="w-full md:w-1/2">
+                                    <h4 class="font-semibold text-lg mb-2 text-green-600">Remedios caseros:</h4>
+                                    <ul class="list-disc list-inside space-y-2 mb-4">
+                                        <li>**Infusión de ajo:** Tritura algunos dientes de ajo, ponlos en agua caliente y deja que se enfríe. Filtra el líquido y rocía tus plantas con un rociador. El olor fuerte alejará a los bichos.</li>
+                                        <li>**Agua con jabón:** Mezcla una cucharada de jabón neutro (sin perfume) en un litro de agua y rocía sobre las partes afectadas. El jabón cubre y ahoga a las plagas.</li>
+                                    </ul>
+                                </div>
+                                <div class="w-full md:w-1/2 mt-4 md:mt-0">
+                                    <img src="https://http2.mlstatic.com/D_NQ_NP_636890-MLA79523734852_102024-O.webp" alt="Rociador con jabón" class="rounded-lg w-full object-cover shadow-md">
+                                </div>
+                            </div>
+                            <h4 class="font-semibold text-lg mt-4 mb-2 text-green-600">Plantas aliadas:</h4>
+                            <p class="mb-4">
+                                Algunas plantas son como guardianas para tu huerta. ¡Siémbralas cerca de tus cultivos!
+                            </p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                <div class="text-center">
+                                    <img src="https://image.tuasaude.com/media/article/zg/be/para-que-sirve-la-albahaca_57823.jpg?width=686&height=487" alt="planta de albahaca" class="rounded-lg w-full h-auto object-cover shadow-md mb-2">
+                                    <p class="font-medium text-sm">Albahaca</p>
+                                </div>
+                                <div class="text-center">
+                                    <img src="https://vod-hogarmania.atresmedia.com/hogarmania/images/images01/2021/04/27/6087fa45518caa0001f8a11f/1239x697.jpg" alt="flor de caléndula" class="rounded-lg w-full h-auto object-cover shadow-md mb-2">
+                                    <p class="font-medium text-sm">Caléndula</p>
+                                </div>
+                                <div class="text-center">
+                                    <img src="https://www.viverosshangai.es/image/cache/catalog/Blog/Romero-la-planta-que-puede-salvar-tu-vida-1250x750.jpg" alt="planta de romero" class="rounded-lg w-full h-auto object-cover shadow-md mb-2">
+                                    <p class="font-medium text-sm">Romero</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recurso 3: Adversidades Climáticas -->
+                    <div class="border border-green-300 rounded-lg shadow-sm overflow-hidden">
+                        <div class="collapsible-header flex justify-between items-center p-6 bg-green-50 rounded-lg">
+                            <div>
+                                <h3 class="text-2xl font-bold text-green-800">3. Protección contra el Mal Clima</h3>
+                                <p class="text-sm text-gray-500 mt-1">Aprende a cuidar tus plantas de heladas y exceso de sol.</p>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                        <div class="collapsible-content p-6 text-gray-700 bg-white">
+                            <img src="https://www.shutterstock.com/image-vector/simple-vector-set-weather-icons-260nw-2671776291.jpg" alt="Invernadero casero" class="rounded-lg w-full object-cover shadow-md mb-6">
+                            <p class="mb-4">
+                                Las plantas son fuertes, pero a veces necesitan un poco de ayuda para enfrentar el clima extremo.
+                            </p>
+                            <h4 class="font-semibold text-lg mb-2 text-green-600">¿Qué hacer ante...?</h4>
+                            <ul class="list-disc list-inside space-y-4">
+                                <li>**Heladas y frío:** Cubran sus plantas con una tela o un plástico durante la noche para protegerlas del frío intenso. ¡Pueden crear un pequeño invernadero casero! <img src="https://img.hogar.mapfre.es/wp-content/uploads/2023/04/Hacer-un-invernadero-casero_1.jpg" alt="mini invernadero" class="block w-full h-auto object-cover rounded-md mt-2"></li>
+                                <li>**Sol muy fuerte:** Utilicen una malla de sombra para proteger los cultivos más sensibles. Rociar agua sobre las hojas en las primeras horas de la mañana también ayuda. <img src="https://i0.wp.com/www.agrohuerto.com/wp-content/uploads/2020/01/sombreado-de-cultivos.jpg?fit=1200%2C800&ssl=1" alt="malla de sombra" class="block w-full h-auto object-cover rounded-md mt-2"></li>
+                                <li>**Viento:** Coloquen estacas o tutores para sujetar las plantas altas y frágiles. También pueden usar cartones o tablones para crear una barrera de viento temporal. <img src="https://gardenweb.es/www/book/imagenes/310/cana-bambu-tutor-atado-tubo-agricola-verde.jpg" alt="barrera de viento" class="block w-full h-auto object-cover rounded-md mt-2"></li>
+                                <li>**Mucha lluvia:** Asegúrense de que el suelo tenga un buen drenaje. Si las plantas se ahogan, las raíces se pudren. Pueden añadir arena o materia orgánica a la tierra para que el agua se filtre mejor. <img src="https://i.ytimg.com/vi/e7p5Z-lp4-0/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AH-CYAC0AWKAgwIABABGGUgXihPMA8=&rs=AOn4CLB93ZZeGwMtETvhm6TkF_uxr2CG9g" alt="buen drenaje" class="block w-full h-auto object-cover rounded-md mt-2"></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Recurso 4: Sistemas de Regado -->
+                    <div class="border border-green-300 rounded-lg shadow-sm overflow-hidden">
+                        <div class="collapsible-header flex justify-between items-center p-6 bg-green-50 rounded-lg">
+                            <div>
+                                <h3 class="text-2xl font-bold text-green-800">4. Ideas de Riego Creativas</h3>
+                                <p class="text-sm text-gray-500 mt-1">Conoce métodos sencillos para regar eficientemente tu huerta.</p>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                        <div class="collapsible-content p-6 text-gray-700 bg-white">
+                            <img src="https://cdn.portalfruticola.com/2017/09/riegosgoteos-1024x512.jpg" alt="Riego con botellas" class="rounded-lg w-full object-cover shadow-md mb-6">
+                            <p class="mb-4">
+                                Regar es una de las tareas más importantes en la huerta. Aquí te damos ideas para que el agua se use de la mejor manera y no se desperdicie.
+                            </p>
+                            <h4 class="font-semibold text-lg mb-2 text-green-600">Sistemas de riego caseros:</h4>
+                            <ul class="list-disc list-inside space-y-4">
+                                <li>**Riego por goteo con botellas:** Haz un agujero pequeño en la tapa de una botella plástica. Entiérrala boca abajo cerca de la planta. El agua saldrá poco a poco. <img src="https://www.infocampo.com.ar/wp-content/uploads/2018/01/riego6.jpg" alt="riego por goteo con botellas" class="block w-full h-auto object-cover rounded-md mt-2"></li>
+                                <li>**Regaderas de mano:** Son las más comunes y sencillas. Los niños pueden usarlas para regar directamente la base de las plantas. ¡Es una gran forma de interactuar con la huerta! <img src="https://www.cocopot.es/img/cms/articulos/riego%20huerto%201_1.jpg" alt="regadera de mano" class="block w-full h-auto object-cover rounded-md mt-2"></li>
+                                <li>**Recolección de agua de lluvia:** Si tienen un techo o canaleta cerca, pueden colocar un barril para recolectar el agua de la lluvia. Es una forma de reciclar un recurso natural. <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1wOmncX3OGj7xoIAjtKqT2KDFhCp6xWgYZA&s" alt="recolección de agua de lluvia" class="block w-full h-auto object-cover rounded-md mt-2"></li>
+                            </ul>
+                            <p class="mt-4">
+                                **Consejo importante:** El mejor momento para regar es por la mañana temprano o por la tarde, cuando el sol no está tan fuerte.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Recurso 5: Guía de Siembra por Estación -->
+                    <div class="border border-green-300 rounded-lg shadow-sm overflow-hidden">
+                        <div class="collapsible-header flex justify-between items-center p-6 bg-green-50 rounded-lg">
+                            <div>
+                                <h3 class="text-2xl font-bold text-green-800">5. ¿Qué plantar en cada Estación?</h3>
+                                <p class="text-sm text-gray-500 mt-1">Descubre qué cultivos son ideales para cada época del año.</p>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                        <div class="collapsible-content p-6 text-gray-700 bg-white">
+                            <img src="https://elceo.com/wp-content/uploads/2019/05/sembrando_vida.jpg" alt="Calendario de siembra estacional" class="rounded-lg w-full object-cover shadow-md mb-6">
+                            <p class="mb-4">
+                                Sembrar en la época correcta es clave para que tus plantas crezcan sanas y fuertes. Aquí tienes una guía general de qué plantar en cada estación, pero recuerda que esto puede variar un poco según tu región.
+                            </p>
+                            <h4 class="font-semibold text-lg mb-2 text-green-600">Primavera y Verano (época de calor)</h4>
+                            <p class="italic mb-4 text-sm text-gray-500">
+                                Estas plantas aman el sol y necesitan mucho calor para crecer y dar frutos.
+                            </p>
+                            <ul class="list-disc list-inside space-y-2 mb-4">
+                                <li>**Verduras:** Tomates, pimientos, calabacín, berenjena, maíz, pepinos, porotos.</li>
+                                <li>**Frutas:** Sandía, melón, frutillas.</li>
+                                <li>**Hierbas:** Albahaca, orégano, romero, menta.</li>
+                            </ul>
+                            <img src="https://res.cloudinary.com/freshis/image/upload/v1655908493/fruta_de_verano_da79056bbe.jpg" alt="verduras de verano" class="rounded-lg w-full object-cover shadow-md mb-6">
+                            <h4 class="font-semibold text-lg mb-2 text-green-600">Otoño e Invierno (época de frío)</h4>
+                            <p class="italic mb-4 text-sm text-gray-500">
+                                Estas plantas son más resistentes al frío y crecen mejor con menos horas de sol.
+                            </p>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>**Verduras:** Lechugas, espinacas, brócoli, coliflor, repollo, acelga, zanahorias, rabanitos, arvejas.</li>
+                                <li>**Hierbas:** Cilantro, perejil.</li>
+                            </ul>
+                            <img src="https://buenosaires.gob.ar/sites/default/files/styles/full_width/public/media/image/2021/06/10/c0b6d7f2789ee0d457fd078e1be694281ad2de78.jpg?itok=k-JCy9ej" alt="verduras de invierno" class="rounded-lg w-full object-cover shadow-md mt-6">
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Galería de Imágenes -->
+        <section id="galeria" class="py-16 md:py-24 bg-gray-100">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-center mb-12">
+                    Nuestros Huerteros en Acción
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROjNLeVaNZpWfpMEKuGDtymZ5mp2wh2wZVBw&s" alt="Niños trabajando en la huerta escolar" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://buenosaires.gob.ar/sites/default/files/styles/card_img_top/public/2023-10/Manual%20de%20huertas.jpg?itok=UNlTZVGR" alt="Niño feliz con zanahoria" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://escuelasxlatierra.educa.org.mx/images/img-listado-huertos-escolares.jpg" alt="Docente enseñando a sembrar" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://www.bcs.gob.mx/wp-content/uploads/2023/08/FOTO-BOLETIN-SEPUIMM-HUERTOS-810x608.jpg" alt="Huerta en un día soleado" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://bogota.gov.co/sites/default/files/styles/1050px/public/h1.jpg" alt="Cosecha de lechugas" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://bogota.gov.co/sites/default/files/u1011/h2.jpg" alt="Grupo de niños posando" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://mma.gob.cl/wp-content/uploads/2024/12/mauleportada-1280x936.jpeg" alt="Regando las plantas" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://www.servindi.org/sites/default/files/styles/noticia_home_01/public/editor/imagenes/dsc00435.jpg?itok=QZ2B1wlF" alt="Compostera escolar" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://www.cultura.gob.ar/media/uploads/whatsapp_image_2021-07-01_at_15.30.31_1.jpeg" alt="Manos en la tierra" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://i.pinimg.com/736x/d4/01/9f/d4019f3dfeed3ddc0bc75a32c60ad577.jpg" alt="Planta de tomate" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://www.orientacionriojabaja.info/wp-content/uploads/2019/10/huerto1.jpg" alt="Niños felices con su huerta" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                    <img src="https://www.maga.gob.gt/wp-content/uploads/2024/10/Huertos-Escolares1.jpeg" alt="Trabajo en equipo" class="w-full h-48 object-cover rounded-lg shadow-md hover:scale-105 transition duration-300">
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Testimonios - AHORA CON CARRUSEL -->
+        <section id="testimonios" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-center mb-12">
+                    Lo que Dicen Nuestros Participantes
+                </h2>
+                <div class="relative flex items-center justify-center">
+                    <button id="prevBtn" class="carousel-btn absolute left-0 p-3 ml-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-700" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    </button>
+                    <div id="testimonialContainer" class="w-full max-w-3xl overflow-hidden">
+                        <!-- Los testimonios se cargarán aquí con JavaScript -->
+                    </div>
+                    <button id="nextBtn" class="carousel-btn absolute right-0 p-3 mr-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-700" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Botón de subir arriba -->
+    <a href="#" class="scroll-to-top hidden">
+        <img style="width: 50px;" src="https://images.vexels.com/media/users/3/206269/isolated/preview/5bf110f14d50531aaca26c251c3441aa-doodle-de-flecha-vertical.png" alt="">
+    </a>
+
+    <!-- Pie de página -->
+    <footer class="bg-green-800 text-gray-200 py-12">
+        <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+            <!-- Sección de Contacto -->
+            <div>
+                <h3 class="text-xl font-bold mb-4 text-white">Huertas en Escuelas</h3>
+                <p class="text-sm">
+                    Un proyecto para fomentar la educación ambiental y el autoabastecimiento en la comunidad escolar.
+                </p>
+            </div>
+            <!-- Sección de Redes Sociales -->
+            <div class="flex flex-col items-center md:items-start">
+                <h3 class="text-xl font-bold mb-4 text-white">Síguenos</h3>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">
+                        <img style="width: 50px;" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Facebook_logo_%28square%29.png/960px-Facebook_logo_%28square%29.png" alt="facebook">
+                    </a>
+
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">
+                        <img style="width: 50px;border-radius: 30px" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuH7c5cLpGehi0b4iQk90fXUzC9p7Ebla13w&s" alt="facebook">
+                    </a>
+                    
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">
+                        <img style="width: 50px;border-radius: 30px;" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmzCO767iqynZvKZk5K_AhpOHpCjjWAxJYuw&s" alt="facebook">
+                    </a>
+
+                </div>
+            </div>
+            <!-- Sección de Enlaces -->
+            <div class="flex flex-col items-center md:items-start">
+                <h3 class="text-xl font-bold mb-4 text-white">Enlaces</h3>
+                <ul class="space-y-2 text-center md:text-left">
+                    <li><a href="#pasos" class="text-gray-300 hover:text-white transition-colors duration-300">Guía de Pasos</a></li>
+                    <li><a href="#recursos" class="text-gray-300 hover:text-white transition-colors duration-300">Recursos</a></li>
+                    <li><a href="#galeria" class="text-gray-300 hover:text-white transition-colors duration-300">Galería</a></li>
+                    <li><a href="#testimonios" class="text-gray-300 hover:text-white transition-colors duration-300">Testimonios</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-8 text-center text-sm text-gray-400">
+            &copy; 2025 Huertas Escolares. Todos los derechos reservados. Jorge Antonio Alaniz
+        </div>
+    </footer>
+
+    <script>
+        const scrollToTopBtn = document.querySelector('.scroll-to-top');
+        const collapsibleHeaders = document.querySelectorAll('.collapsible-header');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                scrollToTopBtn.classList.remove('hidden');
+                setTimeout(() => {
+                    scrollToTopBtn.style.transform = 'translateY(0)';
+                    scrollToTopBtn.style.opacity = '1';
+                }, 10);
+            } else {
+                scrollToTopBtn.style.transform = 'translateY(100px)';
+                scrollToTopBtn.style.opacity = '0';
+                setTimeout(() => {
+                    scrollToTopBtn.classList.add('hidden');
+                }, 300);
+            }
+        });
+        
+        scrollToTopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Testimonial Carousel Logic
+        const testimonials = [
+            {
+                quote: "El proyecto de la huerta ha transformado la forma en que mis alumnos se relacionan con la naturaleza. Han aprendido de manera práctica sobre ciclos de vida y alimentación saludable.",
+                name: "Marta Gómez",
+                role: "Docente de Biología",
+                image: "https://media.licdn.com/dms/image/v2/D4D03AQHQKyZRg9Yjqg/profile-displayphoto-shrink_200_200/B4DZUOmrARG4AY-/0/1739706774112?e=2147483647&v=beta&t=9NgTCOsD4VaUCW9LWUTD_RsrXdyYRS92dLpolpIJ01Q"
+            },
+            {
+                quote: "Es genial ver cómo crecen las plantas. Nunca pensé que podría cultivar mis propios tomates. ¡Ahora quiero tener una huerta en mi casa!",
+                name: "Pedro Rodríguez",
+                role: "Estudiante de 5to Grado",
+                image: "https://img.freepik.com/fotos-premium/retrato-nino-sonriente_250497-167.jpg"
+            },
+            {
+                quote: "La huerta escolar se ha convertido en una herramienta pedagógica invaluable. Fomenta el trabajo en equipo, la responsabilidad y el aprecio por el medio ambiente.",
+                name: "Ana Flores",
+                role: "Directora de la Escuela",
+                image: "https://brainsre.news/wp-content/uploads/2021/05/Marta-Gomez-Directora-de-Comunicacion-y-Relacion-con-Inversores-de-Almagro-Capital.png"
+            },
+            {
+                quote: "Lo que más me gusta es la parte de la cosecha. Recolectar las verduras que sembramos y luego cocinarlas en la clase de cocina es muy divertido.",
+                name: "Sofía Pérez",
+                role: "Estudiante de 4to Grado",
+                image: "https://us.123rf.com/450wm/peopleimages12/peopleimages122405/peopleimages12240507397/229146368-girl-child-and-thumbs-up-by-wall-in-portrait-for-like-choice-and-agreement-with-smile-in-family-home.jpg?ver=6"
+            },
+            {
+                quote: "Este proyecto ha unido a la comunidad escolar, desde los niños y docentes hasta los padres que vienen a ayudar. Es un espacio de aprendizaje y convivencia.",
+                name: "Carlos López",
+                role: "Padre y Voluntario",
+                image: "https://www.adlatina.com/uploads/img/Mark%20Read%20-%20O%20copy.jpg"
+            }
+        ];
+
+        const testimonialContainer = document.getElementById('testimonialContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        let currentIndex = 0;
+
+        function renderTestimonial() {
+            const testimonial = testimonials[currentIndex];
+            testimonialContainer.innerHTML = `
+                <div class="testimonial-card p-8 rounded-lg shadow-lg flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6 w-full">
+                    <img src="${testimonial.image}" alt="Foto de ${testimonial.name}" class="w-24 h-24 rounded-full object-cover shadow-md mb-4 md:mb-0">
+                    <div>
+                        <p class="text-xl italic text-gray-700 mb-4 text-center md:text-left">
+                            "${testimonial.quote}"
+                        </p>
+                        <p class="font-bold text-lg text-green-700 text-center md:text-left">${testimonial.name}</p>
+                        <p class="text-sm text-gray-500 text-center md:text-left">${testimonial.role}</p>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => {
+                testimonialContainer.querySelector('.testimonial-card').classList.add('active');
+            }, 10);
+        }
+
+        prevBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + testimonials.length) % testimonials.length;
+            renderTestimonial();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % testimonials.length;
+            renderTestimonial();
+        });
+
+        window.addEventListener('load', renderTestimonial);
+
+        // Collapsible sections logic
+        collapsibleHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const isOpen = header.classList.contains('open');
+
+                // Cierra todos los contenidos primero, excepto el que se hace clic
+                document.querySelectorAll('.collapsible-header').forEach(h => {
+                    if (h !== header) {
+                        h.classList.remove('open');
+                        h.nextElementSibling.classList.remove('open');
+                    }
+                });
+
+                // Alterna la clase 'open' para el encabezado y el contenido actual
+                header.classList.toggle('open');
+                content.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+</html>
